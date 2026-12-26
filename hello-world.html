@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello World</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #fff;
+    background: radial-gradient(ellipse at top, #1d1e4a 0%, #0a0a1f 60%, #05050f 100%);
+  }
+
+  #stars { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: .55;
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .orb.a { width: 420px; height: 420px; background: #7b2ff7; top: -100px; left: -80px; }
+  .orb.b { width: 360px; height: 360px; background: #f107a3; bottom: -100px; right: -60px; animation-delay: -5s; }
+  .orb.c { width: 280px; height: 280px; background: #00d4ff; top: 55%; left: 15%; animation-delay: -9s; }
+
+  @keyframes drift {
+    to { transform: translate(80px, 50px) scale(1.2); }
+  }
+
+  .card {
+    position: relative;
+    width: min(92vw, 680px);
+    padding: 70px 40px 56px;
+    text-align: center;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .15);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    transition: transform .15s ease-out;
+    animation: rise 1s ease-out backwards;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; translate: 0 40px; }
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 16px;
+    margin-bottom: 26px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    font-size: .75rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(2.8rem, 11vw, 5.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    background: linear-gradient(90deg, #00d4ff, #a66bff, #ff4fc3, #ffc857, #00d4ff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 6s linear infinite;
+  }
+
+  @keyframes shimmer {
+    to { background-position: 300% 0; }
+  }
+
+  p {
+    margin: 20px auto 34px;
+    max-width: 420px;
+    line-height: 1.7;
+    color: #c9c9e8;
+  }
+
+  button {
+    padding: 15px 36px;
+    border: 0;
+    border-radius: 99px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, #7b2ff7, #f107a3);
+    box-shadow: 0 10px 30px rgba(241, 7, 163, .4);
+    transition: transform .2s, box-shadow .2s;
+  }
+  button:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(241, 7, 163, .6); }
+  button:active { transform: translateY(0); }
+
+  .confetti {
+    position: fixed;
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .card, h1 { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+
+  <main class="card">
+    <span class="badge">Welcome</span>
+    <h1>Hello, World!</h1>
+    <p>Every great project starts with a single line. This one just happens to arrive in style.</p>
+    <button type="button">✨ Celebrate</button>
+  </main>
+
+<script>
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Twinkling starfield
+  const canvas = document.getElementById("stars");
+  const ctx = canvas.getContext("2d");
+  let stars = [];
+
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    stars = Array.from({ length: 160 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.4 + .2,
+      phase: Math.random() * Math.PI * 2
+    }));
+    draw(0);
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      ctx.globalAlpha = .5 + .5 * Math.sin(t / 700 + s.phase);
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  addEventListener("resize", resize);
+  resize();
+  if (!calm) requestAnimationFrame(function loop(t) { draw(t); requestAnimationFrame(loop); });
+
+  // Gentle 3D tilt
+  const card = document.querySelector(".card");
+  if (!calm) {
+    addEventListener("mousemove", e => {
+      const x = e.clientX / innerWidth - .5;
+      const y = e.clientY / innerHeight - .5;
+      card.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+    });
+  }
+
+  // Confetti burst
+  const colors = ["#00d4ff", "#a66bff", "#ff4fc3", "#ffc857", "#4ade80"];
+  document.querySelector("button").addEventListener("click", e => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const originX = box.left + box.width / 2;
+    const originY = box.top;
+
+    for (let i = 0; i < 90; i++) {
+      const bit = document.createElement("span");
+      bit.className = "confetti";
+      bit.style.left = originX + "px";
+      bit.style.top = originY + "px";
+      bit.style.background = colors[i % colors.length];
+      document.body.appendChild(bit);
+
+      const dx = (Math.random() - .5) * 600;
+      const dy = -(Math.random() * 300 + 80);
+      const spin = Math.random() * 900 - 450;
+
+      bit.animate([
+        { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${dx * .7}px, ${dy}px) rotate(${spin / 2}deg)`, opacity: 1, offset: .4 },
+        { transform: `translate(${dx}px, ${dy + 500}px) rotate(${spin}deg)`, opacity: 0 }
+      ], { duration: 1400 + Math.random() * 900, easing: "cubic-bezier(.2,.6,.5,1)" })
+      .onfinish = () => bit.remove();
+    }
+  });
+</script>
+</body>
+</html>
